@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIAKAD Vokasi UNESA — Portal Pendataan Mahasiswa</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts: Outfit (Judul Modern) & Inter (Teks Bersih) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js untuk Grafik Statistik -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --unesa-navy: #0a1d47;
+            --unesa-blue: #2563eb;
+            --unesa-gold: #f59e0b;
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            /* VIBRANT AURORA GRADIENT */
+            background-color: #dbeafe;
+            background-image: 
+                radial-gradient(circle at 12% 15%, rgba(56, 189, 248, 0.72) 0%, transparent 45%),
+                radial-gradient(circle at 88% 12%, rgba(251, 191, 36, 0.65) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(99, 102, 241, 0.55) 0%, transparent 50%),
+                radial-gradient(circle at 20% 85%, rgba(45, 212, 191, 0.45) 0%, transparent 48%),
+                linear-gradient(135deg, #e0f2fe 0%, #ede9fe 50%, #fef3c7 100%);
+            background-attachment: fixed;
+            color: #1e293b;
+            margin: 0;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4, h5, .heading-font, .panel-header, .stat-number {
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        /* SIDEBAR KIRI */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: linear-gradient(180deg, #071330 0%, #0f265c 65%, #16377d 100%);
+            color: #ffffff;
+            padding: 1.5rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            box-shadow: 6px 0 30px rgba(7, 19, 48, 0.2);
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar-brand img {
+            height: 44px;
+            width: auto;
+            filter: drop-shadow(0 2px 8px rgba(251, 191, 36, 0.4));
+        }
+
+        .nav-item-custom {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.85rem 1rem;
+            border-radius: 14px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.92rem;
+            margin-bottom: 0.45rem;
+            transition: all 0.25s ease;
+        }
+
+        .nav-item-custom:hover, .nav-item-custom.active {
+            background: rgba(255, 255, 255, 0.13);
+            color: #ffffff;
+            transform: translateX(4px);
+        }
+
+        .nav-item-custom.active {
+            font-weight: 600;
+            border-left: 4px solid var(--unesa-gold);
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.25) 0%, rgba(255, 255, 255, 0.06) 100%);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 1rem;
+            font-size: 0.78rem;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+
+        /* KONTEN UTAMA */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 1.75rem 2rem;
+            min-height: 100vh;
+        }
+
+        /* BANNER HEADER DENGAN WATERMARK LOGO UNESA */
+        .welcome-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(125deg, rgba(255, 255, 255, 0.55) 0%, rgba(239, 246, 255, 0.45) 55%, rgba(254, 249, 195, 0.45) 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid rgba(255, 255, 255, 0.75);
+            border-left: 6px solid var(--unesa-navy);
+            border-radius: 24px;
+            padding: 2rem 2.25rem;
+            box-shadow: 0 12px 35px rgba(15, 37, 87, 0.08);
+        }
+
+        .hero-heading {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 2.05rem;
+            line-height: 1.2;
+            letter-spacing: -0.025em;
+            background: linear-gradient(135deg, #0a1d47 0%, #1d4ed8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            line-height: 1.65;
+            color: #1e293b;
+            max-width: 660px;
+        }
+
+        .watermark-unesa {
+            position: absolute;
+            right: 28px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 240px;
+            height: auto;
+            opacity: 0.16;
+            pointer-events: none;
+            filter: drop-shadow(0 4px 12px rgba(15, 37, 87, 0.15));
+            z-index: 0;
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* STAT CARDS KACA TRANSPARAN */
+        .stat-card {
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1.5px solid rgba(255, 255, 255, 0.75);
+            border-radius: 20px;
+            padding: 1.4rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 26px rgba(15, 37, 87, 0.06);
+            transition: all 0.25s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 32px rgba(15, 37, 87, 0.12);
+        }
+
+        .stat-blue {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.52) 0%, rgba(191, 219, 254, 0.45) 100%);
+        }
+
+        .stat-gold {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.52) 0%, rgba(253, 230, 138, 0.45) 100%);
+        }
+
+        .stat-mint {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.52) 0%, rgba(167, 243, 208, 0.42) 100%);
+        }
+
+        .stat-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        /* PANEL FORM & TABEL (KACA BENING TRANSPARAN) */
+        .panel-card {
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1.5px solid rgba(255, 255, 255, 0.65);
+            border-radius: 22px;
+            box-shadow: 0 12px 32px rgba(15, 37, 87, 0.08);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background: linear-gradient(90deg, #0a1d47 0%, #173a82 100%);
+            color: #ffffff;
+            padding: 1.15rem 1.5rem;
+            font-weight: 700;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 3px solid var(--unesa-gold);
+        }
+
+        .form-control-clean {
+            background-color: rgba(255, 255, 255, 0.65);
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
+            border-radius: 13px;
+            padding: 0.68rem 0.95rem;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .form-control-clean:focus {
+            background-color: rgba(255, 255, 255, 0.92);
+            border-color: var(--unesa-blue);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+        }
+
+        .btn-unesa {
+            background: linear-gradient(135deg, #0f2557 0%, #2563eb 100%);
+            color: #ffffff;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            border-radius: 13px;
+            padding: 0.72rem 1.35rem;
+            border: none;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.25);
+            transition: all 0.2s;
+        }
+
+        .btn-unesa:hover {
+            background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+        }
+
+        /* TABEL GLASS */
+        .table-clean {
+            --bs-table-bg: transparent;
+            background-color: transparent !important;
+        }
+
+        .table-clean thead th {
+            background-color: rgba(255, 255, 255, 0.45) !important;
+            color: #0f2557;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 1rem 1.25rem;
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.6);
+            white-space: nowrap;
+        }
+
+        .table-clean tbody td {
+            padding: 1rem 1.25rem;
+            vertical-align: middle;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+            font-size: 0.92rem;
+            background-color: transparent !important;
+        }
+
+        .table-clean tbody tr:hover td {
+            background-color: rgba(255, 255, 255, 0.45) !important;
+        }
+
+        .avatar-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 0.88rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.22);
+        }
+
+        .badge-prodi {
+            background: rgba(219, 234, 254, 0.85);
+            color: #1e40af;
+            border: 1px solid rgba(147, 197, 253, 0.8);
+            padding: 0.38rem 0.8rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: inline-block;
+        }
+
+        .badge-kelas {
+            background: rgba(254, 243, 199, 0.88);
+            color: #b45309;
+            border: 1px solid rgba(252, 211, 77, 0.8);
+            font-family: 'Outfit', sans-serif;
+            padding: 0.38rem 0.8rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 991.98px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR NAVIGASI -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <img src="{{ url_for('static', filename='logo_unesa.png') }}" alt="Logo UNESA">
+            <div>
+                <div class="heading-font fw-bold fs-6 lh-1 text-white">VOKASI UNESA</div>
+                <small class="text-warning fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.04em;">SIAKAD ADMIN PANEL</small>
+            </div>
+        </div>
+
+        <nav>
+            <a href="#dashboard" class="nav-item-custom active">
+                <i class="fa-solid fa-house-chimney"></i> Dashboard Utama
+            </a>
+            <a href="#form-input" class="nav-item-custom">
+                <i class="fa-solid fa-user-plus"></i> Input Mahasiswa
+            </a>
+            <a href="#tabel-data" class="nav-item-custom">
+                <i class="fa-solid fa-table-list"></i> Direktori Data
+            </a>
+            <a href="{{ url_for('export_csv') }}" class="nav-item-custom">
+                <i class="fa-solid fa-file-export text-warning"></i> Unduh Laporan (CSV)
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="heading-font fw-bold text-white mb-1"><i class="fa-brands fa-python text-warning me-1"></i> Python Flask + SQLite</div>
+            <div>Sistem Informasi Akademik Fakultas Vokasi — Universitas Negeri Surabaya</div>
+        </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-content" id="dashboard">
+
+        <!-- NOTIFIKASI FLASH -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+                        <i class="fa-solid fa-circle-check me-2"></i><strong>Info:</strong> {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- WELCOME BANNER DENGAN WATERMARK LOGO UNESA -->
+        <div class="welcome-card mb-4">
+            <img src="{{ url_for('static', filename='logo_unesa.png') }}" alt="Watermark UNESA" class="watermark-unesa">
+
+            <div class="welcome-content">
+                <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill mb-2 shadow-sm">
+                    <i class="fa-solid fa-shield-halved me-1"></i> Portal Terintegrasi SQLite
+                </span>
+                <h2 class="hero-heading mb-2">
+                    Selamat Datang di Pendataan Mahasiswa Vokasi!
+                </h2>
+                <p class="hero-subtitle mb-3">
+                    Kelola, perbarui, dan pantau seluruh data administrasi kemahasiswaan Fakultas Vokasi Universitas Negeri Surabaya secara cepat, akurat, dan terstruktur.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="#form-input" class="btn btn-unesa btn-sm px-3 py-2">
+                        <i class="fa-solid fa-plus me-1"></i> Tambah Data Baru
+                    </a>
+                    <a href="{{ url_for('export_csv') }}" class="btn btn-light border border-success text-success btn-sm rounded-3 px-3 py-2 fw-semibold shadow-sm" style="font-family: 'Outfit', sans-serif;">
+                        <i class="fa-solid fa-file-excel me-1"></i> Export ke Excel (CSV)
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3 KARTU STATISTIK BERWARNA -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="stat-card stat-blue">
+                    <div>
+                        <div class="text-primary fw-semibold small mb-1">Total Mahasiswa</div>
+                        <div class="stat-number fs-3 fw-bold text-dark">{{ mahasiswa|length }} <span class="fs-6 fw-normal text-dark text-opacity-75">Orang</span></div>
+                    </div>
+                    <div class="stat-icon bg-primary text-white">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="stat-card stat-gold">
+                    <div>
+                        <div class="text-warning-emphasis fw-semibold small mb-1">Program Studi Tercatat</div>
+                        {% set prodi_unik = mahasiswa | map(attribute='jurusan') | unique | list %}
+                        <div class="stat-number fs-3 fw-bold text-dark">{{ prodi_unik|length }} <span class="fs-6 fw-normal text-dark text-opacity-75">Prodi</span></div>
+                    </div>
+                    <div class="stat-icon bg-warning text-dark">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="stat-card stat-mint">
+                    <div>
+                        <div class="text-success fw-semibold small mb-1">Kelas Aktif</div>
+                        {% set kelas_unik = mahasiswa | map(attribute='kelas') | unique | list %}
+                        <div class="stat-number fs-3 fw-bold text-dark">{{ kelas_unik|length }} <span class="fs-6 fw-normal text-dark text-opacity-75">Kelas</span></div>
+                    </div>
+                    <div class="stat-icon bg-success text-white">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SPLIT-SCREEN: FORM INPUT & GRAFIK (KIRI) + TABEL DATA (KANAN) -->
+        <div class="row g-4">
+            <!-- KOLOM KIRI: FORM INPUT + GRAFIK -->
+            <div class="col-lg-4">
+                <!-- Form Input Langsung -->
+                <div class="panel-card mb-4" id="form-input">
+                    <div class="panel-header">
+                        <span><i class="fa-solid fa-user-plus text-warning me-2"></i>Input Data Mahasiswa</span>
+                    </div>
+                    <div class="p-4">
+                        <form action="{{ url_for('index') }}" method="POST">
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-dark">NIM MAHASISWA</label>
+                                <input type="text" name="nim" class="form-control form-control-clean" placeholder="Contoh: 26091397158" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-dark">NAMA LENGKAP</label>
+                                <input type="text" name="nama" class="form-control form-control-clean" placeholder="Masukkan nama lengkap" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-dark">PROGRAM STUDI</label>
+                                <input type="text" name="jurusan" class="form-control form-control-clean" placeholder="Contoh: D4 Manajemen Informatika" required>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label small fw-bold text-dark">KELAS</label>
+                                <input type="text" name="kelas" class="form-control form-control-clean" placeholder="Contoh: 2026E" required>
+                            </div>
+                            <button type="submit" class="btn btn-unesa w-100">
+                                <i class="fa-solid fa-floppy-disk me-2"></i>Simpan ke Database
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Grafik Distribusi Prodi -->
+                {% if mahasiswa|length > 0 %}
+                <div class="panel-card p-3">
+                    <div class="heading-font fw-bold small text-dark mb-2 px-2">
+                        <i class="fa-solid fa-chart-pie text-primary me-1"></i> Sebaran Mahasiswa per Prodi
+                    </div>
+                    <div style="height: 200px; position: relative;">
+                        <canvas id="prodiChart"></canvas>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- KOLOM KANAN: TABEL DIREKTORI MAHASISWA -->
+            <div class="col-lg-8" id="tabel-data">
+                <div class="panel-card h-100">
+                    <div class="panel-header flex-wrap gap-2">
+                        <span><i class="fa-solid fa-list-ul text-warning me-2"></i>Daftar Mahasiswa Vokasi</span>
+                        <div class="position-relative" style="min-width: 240px;">
+                            <i class="fa-solid fa-magnifying-glass position-absolute text-muted" style="left: 12px; top: 50%; transform: translateY(-50%); font-size: 0.85rem;"></i>
+                            <input type="text" id="searchInput" class="form-control form-control-sm rounded-pill ps-4 border-0" placeholder="Cari NIM, nama, prodi...">
+                        </div>
+                    </div>
+
+                    {% if mahasiswa|length == 0 %}
+                    <div class="text-center py-5 px-3">
+                        <i class="fa-regular fa-folder-open fs-1 text-dark text-opacity-50 mb-2"></i>
+                        <p class="text-dark text-opacity-75 mb-0">Belum ada data mahasiswa. Silakan isi form di samping kiri.</p>
+                    </div>
+                    {% else %}
+                    <div class="table-responsive">
+                        <table class="table table-clean mb-0" id="mahasiswaTable">
+                            <thead>
+                                <tr>
+                                    <th>Mahasiswa</th>
+                                    <th>NIM</th>
+                                    <th>Program Studi</th>
+                                    <th>Kelas</th>
+                                    <th class="text-end">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for mhs in mahasiswa %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            {% set words = mhs.nama.split() %}
+                                            {% set inisial = (words[0][0] ~ (words[1][0] if words|length > 1 else ''))|upper %}
+                                            <div class="avatar-circle">{{ inisial }}</div>
+                                            <span class="fw-semibold text-dark">{{ mhs.nama }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="fw-semibold text-dark text-opacity-75 text-nowrap">{{ mhs.nim }}</td>
+                                    <td><span class="badge-prodi">{{ mhs.jurusan }}</span></td>
+                                    <td><span class="badge-kelas">{{ mhs.kelas }}</span></td>
+                                    <td class="text-end text-nowrap">
+                                        <div class="d-inline-flex align-items-center gap-1 flex-nowrap">
+                                            <button type="button" class="btn btn-sm btn-primary rounded-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalEdit{{ mhs.nim }}" title="Edit">
+                                                <i class="fa-solid fa-pen"></i>
+                                            </button>
+                                            <form action="{{ url_for('hapus', nim=mhs.nim) }}" method="POST" class="m-0" onsubmit="return confirm('Hapus data {{ mhs.nama }}?');">
+                                                <button type="submit" class="btn btn-sm btn-danger rounded-3 shadow-sm" title="Hapus">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- MODAL EDIT DATA -->
+                                <div class="modal fade" id="modalEdit{{ mhs.nim }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content rounded-4 border-0 shadow-lg">
+                                            <div class="modal-header text-white" style="background: var(--unesa-navy);">
+                                                <h5 class="modal-title fw-bold"><i class="fa-solid fa-pen-to-square text-warning me-2"></i>Edit Mahasiswa</h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <form action="{{ url_for('edit', nim=mhs.nim) }}" method="POST">
+                                                <div class="modal-body p-4">
+                                                    <div class="mb-3">
+                                                        <label class="form-label small fw-semibold text-secondary">NIM MAHASISWA</label>
+                                                        <input type="text" name="nim" class="form-control form-control-clean" value="{{ mhs.nim }}" required>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label small fw-semibold text-secondary">NAMA LENGKAP</label>
+                                                        <input type="text" name="nama" class="form-control form-control-clean" value="{{ mhs.nama }}" required>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label small fw-semibold text-secondary">PROGRAM STUDI</label>
+                                                        <input type="text" name="jurusan" class="form-control form-control-clean" value="{{ mhs.jurusan }}" required>
+                                                    </div>
+                                                    <div class="mb-2">
+                                                        <label class="form-label small fw-semibold text-secondary">KELAS</label>
+                                                        <input type="text" name="kelas" class="form-control form-control-clean" value="{{ mhs.kelas }}" required>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer bg-light rounded-bottom-4">
+                                                    <button type="button" class="btn btn-secondary rounded-3" data-bs-dismiss="modal">Batal</button>
+                                                    <button type="submit" class="btn btn-unesa">Simpan Perubahan</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Pencarian Real-Time
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            searchInput.addEventListener('keyup', function () {
+                const filter = this.value.toLowerCase();
+                const rows = document.querySelectorAll('#mahasiswaTable tbody tr');
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    row.style.display = text.includes(filter) ? '' : 'none';
+                });
+            });
+        }
+
+        // Grafik Otomatis Berdasarkan Data Prodi di Tabel
+        const chartCanvas = document.getElementById('prodiChart');
+        if (chartCanvas) {
+            const prodiList = [
+                {% for mhs in mahasiswa %}"{{ mhs.jurusan }}",{% endfor %}
+            ];
+            const counts = {};
+            prodiList.forEach(p => { counts[p] = (counts[p] || 0) + 1; });
+
+            new Chart(chartCanvas, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(counts),
+                    datasets: [{
+                        data: Object.values(counts),
+                        backgroundColor: ['#0f2557', '#f59e0b', '#2563eb', '#10b981', '#8b5cf6'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, family: 'Inter' } } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
